@@ -1,0 +1,31 @@
+{
+  "graves": [
+    {
+      "id": "G-1001",
+      "cemeteryName": "Central Cemetery",
+      "graveNumber": "A-101",
+      "section": "A",
+      "status": "OCCUPIED",
+      "dateOfBurial": "2023-05-12",
+      "registeredBy": "officer1"
+    },
+    {
+      "id": "G-1002",
+      "cemeteryName": "Central Cemetery",
+      "graveNumber": "A-102",
+      "section": "A",
+      "status": "VACANT",
+      "dateOfBurial": null,
+      "registeredBy": null
+    },
+    {
+      "id": "G-1003",
+      "cemeteryName": "North Cemetery",
+      "graveNumber": "B-210",
+      "section": "B",
+      "status": "EXHUMED",
+      "dateOfBurial": "2015-11-03",
+      "registeredBy": "officer1"
+    }
+  ]
+}

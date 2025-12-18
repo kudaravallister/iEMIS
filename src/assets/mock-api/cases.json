@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "caseId": "C-9001",
+      "graveId": "G-1003",
+      "caseType": "EXHUMATION_REQUEST",
+      "requestedBy": "Judicial Authority",
+      "requestDate": "2024-02-15",
+      "status": "IN_PROGRESS",
+      "assignedOfficer": "officer1",
+      "remarks": "Court order issued"
+    },
+    {
+      "caseId": "C-9002",
+      "graveId": "G-1001",
+      "caseType": "RELOCATION",
+      "requestedBy": "Family",
+      "requestDate": "2024-06-01",
+      "status": "PENDING",
+      "assignedOfficer": null,
+      "remarks": "Awaiting approval"
+    }
+  ]
+}

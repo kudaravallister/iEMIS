@@ -1,0 +1,98 @@
+<div class="min-h-screen flex items-center justify-center bg-slate-100">
+  <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex w-full max-w-5xl">
+    <!-- Left panel -->
+    <div class="w-full md:w-1/2 px-10 py-10">
+      <div class="flex items-center gap-2 mb-8">
+        <div class="w-auto m-auto">
+          <img src="assets/images/login-logo.svg" alt="I-EMIS Logo" />
+        </div>
+      </div>
+
+      <h1 class="text-xl text-sky-700 font-semibold text-center">
+        Integrated Exhumation Management Information System <span class="text-light-50 font-normal">(I‑EMIS)</span>
+      </h1>
+      <p class=" mb-6"></p>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <!-- Username Field -->
+        <div>
+          <label class="block text-sm font-medium text-slate-600 mb-1">
+            Username / Phone Number
+          </label>
+          <input type="text" formControlName="username" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            placeholder="Enter your username or phone number" />
+          <div *ngIf="formControls['username'].invalid && formControls['username'].touched"
+            class="text-red-600 text-xs mt-1">
+            Username is required
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div>
+          <label class="block text-sm font-medium text-slate-600 mb-1">
+            Password
+          </label>
+          <input type="password" formControlName="password" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            placeholder="Enter your password" />
+          <div *ngIf="formControls['password'].invalid && formControls['password'].touched"
+            class="text-red-600 text-xs mt-1">
+            Password is required
+          </div>
+        </div>
+
+        <!-- OTP Field -->
+        <div>
+          <label class="block text-sm font-medium text-slate-600 mb-1">
+            OTP <span class="text-red-500">*</span>
+          </label>
+
+          <div class="flex space-x-2">
+            <input type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
+             focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Enter OTP code"
+              maxlength="6" />
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 text-gray-600 text-sm cursor-pointer">
+            <input type="checkbox" formControlName="rememberMe" class="rounded">
+            <span>Remember me</span>
+          </label>
+          <a href="#" class="text-blue-600 hover:text-blue-800 text-sm transition hover:underline">
+            Forgot password?
+          </a>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error"
+          class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-2 text-sm">
+          <i class="fas fa-exclamation-circle"></i>
+          {{ error }}
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" [disabled]="loginForm.invalid || loading"
+          class="w-full bg-sky-500 text-white font-semibold py-3.5 rounded-lg hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
+          <span>{{ loading ? 'Verifying...' : 'Login' }}</span>
+          <i class="fa-solid" [ngClass]="{
+    'fa-right-to-bracket': !loading,
+    'fa-spinner fa-spin': loading
+  }"></i>
+        </button>
+      </form>
+
+      <p class="text-center mt-4 text-sm text-slate-600">
+        New User?
+        <a href="#" class="text-sky-500 font-medium hover:underline">Register Here</a>
+      </p>
+    </div>
+
+    <!-- Right panel image -->
+    <div class="hidden md:block md:w-1/2">
+      <img src="assets/images/cemetery.png" alt="Cemetery" class="h-full w-full object-cover" />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,34 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "admin123",
+      "name": "System Administrator",
+      "email": "admin@iemis.gov",
+      "role": "ADMIN",
+      "token": "mock-jwt-token-admin",
+      "active": true
+    },
+    {
+      "id": 2,
+      "username": "officer1",
+      "password": "officer123",
+      "name": "Field Officer",
+      "email": "officer1@iemis.gov",
+      "role": "OFFICER",
+      "token": "mock-jwt-token-officer",
+      "active": true
+    },
+    {
+      "id": 3,
+      "username": "viewer1",
+      "password": "viewer123",
+      "name": "Read Only User",
+      "email": "viewer@iemis.gov",
+      "role": "VIEWER",
+      "token": "mock-jwt-token-viewer",
+      "active": true
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "exhumations": [
+    {
+      "year": 2021,
+      "approved": 12,
+      "rejected": 3,
+      "pending": 2
+    },
+    {
+      "year": 2022,
+      "approved": 18,
+      "rejected": 4,
+      "pending": 1
+    },
+    {
+      "year": 2023,
+      "approved": 25,
+      "rejected": 6,
+      "pending": 5
+    },
+    {
+      "year": 2024,
+      "approved": 31,
+      "rejected": 2,
+      "pending": 7
+    }
+  ]
+}

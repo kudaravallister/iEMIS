@@ -1,0 +1,28 @@
+<div class="h-screen flex flex-col bg-gray-100">
+
+  <!-- Header -->
+  <app-header></app-header>
+
+  <!-- Body -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- Sidebar -->
+    <app-sidebar #sidebar></app-sidebar>
+
+    <!-- Page Content Area -->
+    <main class="flex-1 flex flex-col overflow-hidden transition-all duration-300" [class.ml-64]="!sidebar?.isCollapsed"
+      [class.ml-16]="sidebar?.isCollapsed">
+
+      <!-- Scrollable Content -->
+      <div class="flex-1 overflow-y-auto">
+        <div class="min-h-[calc(100vh-12rem)]">
+          <router-outlet></router-outlet>
+        </div>
+      </div>
+
+      <!-- Footer (separate component) -->
+      <app-footer></app-footer>
+    </main>
+  </div>
+
+</div>

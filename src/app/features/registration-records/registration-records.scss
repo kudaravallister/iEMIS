@@ -1,0 +1,83 @@
+
+:host {
+  display: block;
+}
+
+/* Custom scrollbar for the table */
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e0 #f7fafc;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  height: 8px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #f7fafc;
+  border-radius: 4px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background-color: #cbd5e0;
+  border-radius: 4px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background-color: #a0aec0;
+}
+
+/* Table row hover effect */
+tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+/* Loading animation */
+.fa-spin {
+  animation: fa-spin 1s infinite linear;
+}
+
+@keyframes fa-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Print styles */
+@media print {
+  .bg-gradient-to-br,
+  .bg-blue-50,
+  .bg-indigo-50 {
+    background: white !important;
+  }
+  
+  .shadow-lg {
+    box-shadow: none !important;
+  }
+  
+  button,
+  input,
+  select {
+    display: none !important;
+  }
+  
+  table {
+    border: 1px solid #000;
+    width: 100%;
+  }
+  
+  th, td {
+    border: 1px solid #000;
+    padding: 8px;
+  }
+}
+
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  .table-responsive {
+    display: block;
+  }
+  
+  tbody tr {
+    border-bottom: 1px solid #e5e7eb;
+  }
+}

@@ -1,0 +1,12 @@
+.footer {
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+  
+  .container {
+    max-width: 1200px;
+  }
+  
+  a:hover {
+    transform: translateY(-1px);
+    transition: transform 0.2s ease;
+  }
+}
