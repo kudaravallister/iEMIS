@@ -1,3 +1,4 @@
+<!-- login.html -->
 <div class="min-h-screen flex items-center justify-center bg-slate-100">
   <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex w-full max-w-5xl">
     <!-- Left panel -->
@@ -11,16 +12,17 @@
       <h1 class="text-xl text-sky-700 font-semibold text-center">
         Integrated Exhumation Management Information System <span class="text-light-50 font-normal">(I‑EMIS)</span>
       </h1>
-      <p class=" mb-6"></p>
+      <p class="mb-6"></p>
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
         <!-- Username Field -->
-        <div>
+        <div *ngIf="!showOtpField">
           <label class="block text-sm font-medium text-slate-600 mb-1">
             Username / Phone Number
           </label>
-          <input type="text" formControlName="username" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
-                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+          <input type="text" formControlName="username" [disabled]="validatingUser || loading" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500
+                   disabled:opacity-60 disabled:cursor-not-allowed"
             placeholder="Enter your username or phone number" />
           <div *ngIf="formControls['username'].invalid && formControls['username'].touched"
             class="text-red-600 text-xs mt-1">
@@ -29,65 +31,134 @@
         </div>
 
         <!-- Password Field -->
-        <div>
+        <div *ngIf="!showOtpField">
           <label class="block text-sm font-medium text-slate-600 mb-1">
             Password
           </label>
-          <input type="password" formControlName="password" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
-                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
-            placeholder="Enter your password" />
+          <input type="password" formControlName="password" [disabled]="validatingUser || loading" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500
+                   disabled:opacity-60 disabled:cursor-not-allowed" placeholder="Enter your password" />
           <div *ngIf="formControls['password'].invalid && formControls['password'].touched"
             class="text-red-600 text-xs mt-1">
             Password is required
           </div>
         </div>
 
-        <!-- OTP Field -->
-        <div>
-          <label class="block text-sm font-medium text-slate-600 mb-1">
-            OTP <span class="text-red-500">*</span>
-          </label>
+        <!-- reCAPTCHA Field - Only shown in first step -->
+        <div *ngIf="!showOtpField">
+          <div class="mt-0 mb-2 flex ">
+            <re-captcha formControlName="recaptcha" [siteKey]="siteKey" 
+              class="re-captcha">
+            </re-captcha>
+          </div>
 
-          <div class="flex space-x-2">
-            <input type="text" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
-             focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="Enter OTP code"
-              maxlength="6" />
+          <div *ngIf="formControls['recaptcha'].invalid && formControls['recaptcha'].touched"
+            class="text-red-600 text-xs mt-1 text-center">
+            Please complete the reCAPTCHA verification
           </div>
         </div>
 
-        <!-- Options -->
-        <div class="flex items-center justify-between">
+        <!-- OTP Field - Only shown after user validation -->
+        <div *ngIf="showOtpField">
+          <div class="mb-4 p-3 bg-blue-50 rounded-lg">
+            <p class="text-sm text-gray-700">
+              We've sent a 6-digit OTP to your registered phone/email.
+              <span *ngIf="otpResendTimer > 0" class="block text-red-500 font-medium mt-1">
+                You can resend OTP in {{ otpResendTimer }} seconds
+              </span>
+            </p>
+          </div>
+
+          <label class="block text-sm font-medium text-slate-600 mb-3">
+            Enter 6-digit OTP <span class="text-red-500">*</span>
+          </label>
+
+          <!-- Six separate OTP input boxes -->
+          <div class="flex justify-between mb-4">
+            <div *ngFor="let i of [0,1,2,3,4,5]; let idx = index" class="mx-1">
+              <input #otpInput type="text" maxlength="1" (input)="onOtpInput($event, idx)"
+                (keydown)="onOtpKeyDown($event, idx)" class="w-12 h-12 text-center rounded-lg border-2 border-slate-300 text-1xl font-semibold
+                       focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200
+                       transition-all duration-200 otp-box
+                       disabled:opacity-60 disabled:cursor-not-allowed" [disabled]="loading" autocomplete="off" />
+            </div>
+          </div>
+
+          <!-- Resend OTP Link -->
+          <div class="mt-4 flex justify-between items-center">
+            <button type="button" (click)="resendOTP()" [disabled]="otpResendTimer > 0 || loading" class="text-sm text-blue-600 hover:text-blue-800 transition hover:underline font-medium
+                     disabled:opacity-50 disabled:cursor-not-allowed">
+              Resend OTP
+            </button>
+
+            <span class="text-sm text-gray-500">
+              OTP expires in 5 minutes
+            </span>
+          </div>
+        </div>
+
+        <!-- Options - Hide in OTP step -->
+        <div *ngIf="!showOtpField" class="flex items-center justify-between">
           <label class="flex items-center gap-2 text-gray-600 text-sm cursor-pointer">
             <input type="checkbox" formControlName="rememberMe" class="rounded">
             <span>Remember me</span>
           </label>
-          <a href="#" class="text-blue-600 hover:text-blue-800 text-sm transition hover:underline">
+          <a [routerLink]="['/forgot-password']"
+            class="text-blue-600 hover:text-blue-800 text-sm transition hover:underline">
             Forgot password?
           </a>
         </div>
 
+        <!-- Back Button (in OTP step) -->
+        <div *ngIf="showOtpField" class="text-left">
+          <button type="button" (click)="goBack()" [disabled]="loading" class="text-sm text-gray-600 hover:text-gray-800 transition hover:underline font-medium
+                   disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
+            <i class="fas fa-arrow-left"></i>
+            Back to login
+          </button>
+        </div>
+
         <!-- Error Message -->
         <div *ngIf="error"
-          class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center gap-2 text-sm">
-          <i class="fas fa-exclamation-circle"></i>
-          {{ error }}
+          class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-start gap-2 text-sm">
+          <i class="fas fa-exclamation-circle mt-0.5"></i>
+          <div>
+            <strong class="font-medium">Error:</strong>
+            <span class="ml-1">{{ error }}</span>
+          </div>
         </div>
 
         <!-- Submit Button -->
-        <button type="submit" [disabled]="loginForm.invalid || loading"
-          class="w-full bg-sky-500 text-white font-semibold py-3.5 rounded-lg hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2">
-          <span>{{ loading ? 'Verifying...' : 'Login' }}</span>
+        <button type="submit"
+          [disabled]="(showOtpField ? (formControls['otp'].invalid) : (formControls['username'].invalid || formControls['password'].invalid || formControls['recaptcha'].invalid)) || loading || validatingUser"
+          class="w-full bg-sky-600 text-white font-semibold py-3.5 rounded-lg 
+                 hover:bg-sky-700 active:bg-sky-800 
+                 disabled:opacity-60 disabled:cursor-not-allowed 
+                 transition-all duration-200 flex items-center justify-center gap-2
+                 shadow-md hover:shadow-lg">
+          <span>
+            {{
+            validatingUser ? 'Validating...' :
+            loading ? 'Verifying OTP...' :
+            showOtpField ? 'Verify OTP & Login' : 'Continue to OTP'
+            }}
+          </span>
           <i class="fa-solid" [ngClass]="{
-    'fa-right-to-bracket': !loading,
-    'fa-spinner fa-spin': loading
-  }"></i>
+            'fa-right-to-bracket': !loading && !validatingUser && !showOtpField,
+            'fa-key': !loading && !validatingUser && showOtpField,
+            'fa-spinner fa-spin': loading || validatingUser
+          }"></i>
         </button>
       </form>
 
-      <p class="text-center mt-4 text-sm text-slate-600">
-        New User?
-        <a href="#" class="text-sky-500 font-medium hover:underline">Register Here</a>
-      </p>
+      <!-- Registration Link - Hide in OTP step -->
+      <div *ngIf="!showOtpField" class="text-center mt-6 text-sm text-slate-600">
+        <p>
+          New User?
+          <a href="#" class="text-sky-600 font-medium hover:underline">Register Here</a>
+        </p>
+      </div>
+
     </div>
 
     <!-- Right panel image -->

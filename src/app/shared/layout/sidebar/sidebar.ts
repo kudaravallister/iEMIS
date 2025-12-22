@@ -7,8 +7,7 @@ interface MenuItem {
   title: string;
   icon: string;
   route: string;
-  roles: string[];
-  children?: MenuItem[];
+  roles: string[]; // Array of allowed roles
   expanded?: boolean;
 }
 
@@ -25,6 +24,7 @@ interface MenuItem {
 export class SidebarComponent implements OnInit {
   menuItems: MenuItem[] = [];
   isCollapsed = false;
+  private currentUserRole: string = '';
 
   constructor(
     private authService: AuthService,
@@ -36,84 +36,101 @@ export class SidebarComponent implements OnInit {
   }
 
   private initializeMenu(): void {
-    const allMenuItems = [
+    // Get current user role
+    const user = this.authService.getCurrentUser();
+    this.currentUserRole = user?.role || '';
+    
+    // Define all menu items with their allowed roles
+    const allMenuItems: MenuItem[] = [
       {
         title: 'Dashboard',
         icon: 'fas fa-tachometer-alt',
         route: '/dashboard',
-        roles: ['admin', 'registrar', 'investigator', 'viewer']
+        roles: ['ADMIN', 'OFFICER', 'VIEWER'] // All roles can see dashboard
       },
       {
         title: 'Grave Registration Form',
         icon: 'fas fa-edit',
         route: '/grave-registration',
-        roles: ['admin', 'registrar'],
-        // children: [
-        //   {
-        //     title: 'Form',
-        //     icon: 'fas fa-file-alt',
-        //     route: '/grave-registration/form',
-        //     roles: ['admin', 'registrar']
-        //   },
-        //   {
-        //     title: 'Registration Records',
-        //     icon: 'fas fa-archive',
-        //     route: '/grave-registration/records',
-        //     roles: ['admin', 'registrar', 'investigator', 'viewer']
-        //   }
-        // ]
+        roles: ['ADMIN', 'OFFICER', 'VIEWER'] // Officer and Staff can see
       },
       {
         title: 'Registration Records',
-        icon: 'fas fa-tachometer-alt',
+        icon: 'fas fa-archive',
         route: '/registration-records',
-        roles: ['admin', 'registrar', 'investigator', 'viewer']
+        roles: ['ADMIN', 'OFFICER', 'VIEWER'] // Officer and Staff can see
       },
       {
         title: 'Case Management & Tracking',
         icon: 'fas fa-clipboard-list',
         route: '/case-management',
-        roles: ['admin', 'registrar', 'investigator'],
+        roles: ['ADMIN'] // Only Admin can see
       },
       {
         title: 'Master Data',
         icon: 'fas fa-database',
         route: '/master-data',
-        roles: ['admin', 'registrar'],
+        roles: ['ADMIN'] // Only Admin can see
+      },
+      {
+        title: 'Manage Users',
+        icon: 'fas fa-users-cog',
+        route: '/manage-users',
+        roles: ['ADMIN'] // Only Admin can see
+      },
+      {
+        title: 'Manage Graves',
+        icon: 'fas fa-tombstone',
+        route: '/manage-graves',
+        roles: ['ADMIN'] // Only Admin can see
       }
     ];
 
     // Filter menu items based on user role
-    // TEMP: show all menu items, ignore roles
-    this.menuItems = allMenuItems.map(item => ({
-      ...item,
-      // children: item.children ?? []
-    }));
-  }
-
-  toggleMenu(item: MenuItem): void {
-    if (item.children && item.children.length > 0) {
-      // has submenu → just toggle expand
-      item.expanded = !item.expanded;
-    } else if (item.route) {
-      // no submenu → navigate
-      this.router.navigate([item.route]);
+    if (user?.username === 'super') {
+      // Special case for "super" user (username-based, not role-based)
+      this.menuItems = allMenuItems.filter(item => 
+        item.route === '/dashboard' || 
+        item.route === '/manage-users' || 
+        item.route === '/manage-graves'
+      );
+    } else if (this.currentUserRole === 'ADMIN') {
+      // Admin sees all except special super-only items
+      this.menuItems = allMenuItems.filter(item => 
+        item.route !== '/manage-users' && 
+        item.route !== '/manage-graves'
+      );
+    } else if (this.currentUserRole === 'OFFICER') {
+      // Officer sees Dashboard, Registration Form, Registration Records
+      this.menuItems = allMenuItems.filter(item => 
+        item.route === '/dashboard' || 
+        item.route === '/grave-registration' || 
+        item.route === '/registration-records'
+      );
+    } else if (this.currentUserRole === 'VIEWER') {
+      // Staff (VIEWER) sees Dashboard, Registration Form, Registration Records
+      this.menuItems = allMenuItems.filter(item => 
+        item.route === '/dashboard' || 
+        item.route === '/grave-registration' || 
+        item.route === '/registration-records'
+      );
+    } else {
+      // Default fallback
+      this.menuItems = allMenuItems.filter(item => item.roles.includes(this.currentUserRole));
     }
   }
 
+  toggleMenu(item: MenuItem): void {
+    if (item.route) {
+      this.router.navigate([item.route]);
+    }
+  }
 
   toggleSidebar(): void {
     this.isCollapsed = !this.isCollapsed;
   }
 
-  hasActiveChild(item: MenuItem): boolean {
-    if (!item.children) return false;
-    return item.children.some(child =>
-      this.router.isActive(child.route, { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' })
-    );
-  }
-
   isActive(item: MenuItem): boolean {
-    return this.router.isActive(item.route, false) || this.hasActiveChild(item);
+    return this.router.isActive(item.route, false);
   }
 }

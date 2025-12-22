@@ -10,6 +10,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login')
       .then(m => m.LoginComponent)
   },
+  {
+    path: 'forgot-password',
+    loadComponent: () => import('./features/auth/forgot-password/forgot-password')
+      .then(m => m.ForgotPassword)
+  },
 
   // Protected routes
   {
@@ -23,67 +28,44 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard')
           .then(m => m.DashboardComponent)
       },
-
-      // Grave Registration Form
       {
         path: 'grave-registration',
         loadComponent: () => import('./features/grave-registration/grave-registration')
           .then(m => m.GraveRegistration)
       },
-
-      // Registration Records
       {
         path: 'registration-records',
         loadComponent: () => import('./features/registration-records/registration-records')
           .then(m => m.RegistrationRecords)
       },
-
-      //Case Management
       {
         path: 'case-management',
         loadComponent: () => import('./features/case-management/case-management')
-          .then(m => m.CaseManagement)
+          .then(m => m.CaseManagement),
+        canActivate: [RoleGuard],
+        data: { roles: ['ADMIN'] } // Only ADMIN
       },
-
-      //Case Management
       {
         path: 'master-data',
         loadComponent: () => import('./features/master-data-exhumation/master-data-exhumation')
-          .then(m => m.MasterDataExhumation)
+          .then(m => m.MasterDataExhumation),
+        canActivate: [RoleGuard],
+        data: { roles: ['ADMIN'] } // Only ADMIN
       },
-
-      // // Case Management
       // {
-      //   path: 'case-management',
-      //   children: [
-      //     { path: '', redirectTo: 'tracking', pathMatch: 'full' },
-      //     {
-      //       path: 'tracking',
-      //       loadComponent: () => import('./features/case-management/case-management')
-      //         .then(m => m.CaseManagement),
-      //       canActivate: [RoleGuard],
-      //       data: { roles: ['admin', 'investigator'] }
-      //     }
-      //   ]
+      //   path: 'manage-users',
+      //   loadComponent: () => import('./features/manage-users/manage-users')
+      //     .then(m => m.ManageUsers),
+      //   canActivate: [RoleGuard],
+      //   data: { roles: ['ADMIN'] } // Only ADMIN
       // },
-
-      // // Master Data & Reports
       // {
-      //   path: 'master-data',
-      //   children: [
-      //     {
-      //       path: 'exhumation-charts',
-      //       loadComponent: () => import('./features/master-data-exhumation/master-data-exhumation')
-      //         .then(m => m.MasterDataExhumation),
-      //       canActivate: [RoleGuard],
-      //       data: { roles: ['admin', 'investigator'] }
-      //     }
-      //   ]
-      // },
-
-      // // Error routes
-      // { path: 'unauthorized', redirectTo: 'login' },
-      // { path: '**', redirectTo: 'dashboard' }
+      //   path: 'manage-graves',
+      //   loadComponent: () => import('./features/manage-graves/manage-graves')
+      //     .then(m => m.ManageGraves),
+      //   canActivate: [RoleGuard],
+      //   data: { roles: ['ADMIN'] } // Only ADMIN
+      // }
     ]
   }
 ];

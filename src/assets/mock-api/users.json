@@ -10,9 +10,19 @@
       "token": "mock-jwt-token-admin",
       "active": true
     },
-    {
+     {
       "id": 2,
-      "username": "officer1",
+      "username": "super",
+      "password": "super123",
+      "name": "Field Officer",
+      "email": "officer1@iemis.gov",
+      "role": "SUPER_ADMIN",
+      "token": "mock-jwt-token-officer",
+      "active": true
+    },
+    {
+      "id": 3,
+      "username": "officer",
       "password": "officer123",
       "name": "Field Officer",
       "email": "officer1@iemis.gov",
@@ -21,12 +31,12 @@
       "active": true
     },
     {
-      "id": 3,
-      "username": "viewer1",
-      "password": "viewer123",
+      "id": 4,
+      "username": "staff",
+      "password": "staff123",
       "name": "Read Only User",
       "email": "viewer@iemis.gov",
-      "role": "VIEWER",
+      "role": "STAFF",
       "token": "mock-jwt-token-viewer",
       "active": true
     }

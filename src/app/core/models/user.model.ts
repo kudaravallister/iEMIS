@@ -4,7 +4,8 @@ export interface User {
   email: string;
   firstName: string;
   lastName: string;
-  role: 'admin' | 'registrar' | 'investigator' | 'viewer';
+  otp?: string;
+  role: 'ADMIN' | 'SUPER_ADMIN' | 'OFFICER' | 'STAFF';
   department?: string;
   isActive: boolean;
   lastLogin?: Date;
