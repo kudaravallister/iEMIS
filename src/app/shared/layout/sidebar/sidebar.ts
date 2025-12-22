@@ -8,6 +8,7 @@ interface MenuItem {
   icon: string;
   route: string;
   roles: string[]; // Array of allowed roles
+  children?: MenuItem[]; // Added back for HTML compatibility
   expanded?: boolean;
 }
 
@@ -121,7 +122,11 @@ export class SidebarComponent implements OnInit {
   }
 
   toggleMenu(item: MenuItem): void {
-    if (item.route) {
+    if (item.children && item.children.length > 0) {
+      // has submenu → just toggle expand
+      item.expanded = !item.expanded;
+    } else if (item.route) {
+      // no submenu → navigate
       this.router.navigate([item.route]);
     }
   }
