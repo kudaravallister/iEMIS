@@ -15,10 +15,7 @@ interface MenuItem {
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule
-  ],
+  imports: [CommonModule, RouterModule],
   templateUrl: './sidebar.html',
   styleUrls: ['./sidebar.scss']
 })
@@ -30,7 +27,7 @@ export class SidebarComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private router: Router
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initializeMenu();
@@ -40,93 +37,84 @@ export class SidebarComponent implements OnInit {
     // Get current user role
     const user = this.authService.getCurrentUser();
     this.currentUserRole = user?.role || '';
-    
-    // Define all menu items with their allowed roles
+
+    // Define ALL menu items with their allowed roles
     const allMenuItems: MenuItem[] = [
       {
         title: 'Dashboard',
         icon: 'fas fa-tachometer-alt',
-        route: '/dashboard',
-        roles: ['ADMIN', 'OFFICER', 'VIEWER'] // All roles can see dashboard
+        route: 'dashboard',
+        roles: ['SUPERADMIN', 'ADMIN', 'OFFICER', 'STAFF'] // All roles can see dashboard
       },
       {
-        title: 'Grave Registration Form',
+        title: 'Grave Registration',
         icon: 'fas fa-edit',
-        route: '/grave-registration',
-        roles: ['ADMIN', 'OFFICER', 'VIEWER'] // Officer and Staff can see
+        route: 'grave-registration',
+        roles: ['SUPERADMIN', 'ADMIN', 'OFFICER', 'STAFF']
       },
       {
         title: 'Registration Records',
         icon: 'fas fa-archive',
-        route: '/registration-records',
-        roles: ['ADMIN', 'OFFICER', 'VIEWER'] // Officer and Staff can see
+        route: 'registration-records',
+        roles: ['SUPERADMIN', 'ADMIN', 'OFFICER', 'STAFF']
       },
       {
-        title: 'Case Management & Tracking',
+        title: 'Case Management',
         icon: 'fas fa-clipboard-list',
-        route: '/case-management',
-        roles: ['ADMIN'] // Only Admin can see
+        route: 'case-management',
+        roles: ['SUPERADMIN', 'ADMIN'] // Only Super Admin + Admin
       },
       {
         title: 'Master Data',
         icon: 'fas fa-database',
-        route: '/master-data',
-        roles: ['ADMIN'] // Only Admin can see
+        route: 'master-data',
+        roles: ['SUPERADMIN', 'ADMIN'] // Only Super Admin + Admin
       },
       {
         title: 'Manage Users',
         icon: 'fas fa-users-cog',
-        route: '/manage-users',
-        roles: ['ADMIN'] // Only Admin can see
+        route: 'manage-users',
+        roles: ['SUPERADMIN'] // Only Super Admin
       },
       {
         title: 'Manage Graves',
-        icon: 'fas fa-tombstone',
-        route: '/manage-graves',
-        roles: ['ADMIN'] // Only Admin can see
+        icon: 'fas fa-layer-group',
+        route: 'manage-graves',
+        roles: ['SUPERADMIN'] // Only Super Admin
       }
     ];
 
-    // Filter menu items based on user role
-    if (user?.username === 'super') {
-      // Special case for "super" user (username-based, not role-based)
-      this.menuItems = allMenuItems.filter(item => 
-        item.route === '/dashboard' || 
-        item.route === '/manage-users' || 
-        item.route === '/manage-graves'
-      );
+    // ✅ EXACTLY AS REQUESTED - Filter based on role
+    if (this.currentUserRole === 'SUPERADMIN') {
+      // Super Admin: Show ALL menu items
+      this.menuItems = allMenuItems;
     } else if (this.currentUserRole === 'ADMIN') {
-      // Admin sees all except special super-only items
-      this.menuItems = allMenuItems.filter(item => 
-        item.route !== '/manage-users' && 
-        item.route !== '/manage-graves'
+      // Admin: Dashboard, Grave-Registration, Registration-Records, Case-Management, Master-Data
+      this.menuItems = allMenuItems.filter(item =>
+        ['dashboard', 'grave-registration', 'registration-records', 'case-management', 'master-data'].includes(item.route)
       );
     } else if (this.currentUserRole === 'OFFICER') {
-      // Officer sees Dashboard, Registration Form, Registration Records
-      this.menuItems = allMenuItems.filter(item => 
-        item.route === '/dashboard' || 
-        item.route === '/grave-registration' || 
-        item.route === '/registration-records'
+      // Officer: Dashboard, Grave-Registration, Registration-Records
+      this.menuItems = allMenuItems.filter(item =>
+        ['dashboard', 'grave-registration', 'registration-records'].includes(item.route)
       );
-    } else if (this.currentUserRole === 'VIEWER') {
-      // Staff (VIEWER) sees Dashboard, Registration Form, Registration Records
-      this.menuItems = allMenuItems.filter(item => 
-        item.route === '/dashboard' || 
-        item.route === '/grave-registration' || 
-        item.route === '/registration-records'
+    } else if (this.currentUserRole === 'STAFF') {
+      // Staff: Dashboard, Grave-Registration, Registration-Records
+      this.menuItems = allMenuItems.filter(item =>
+        ['dashboard', 'grave-registration', 'registration-records'].includes(item.route)
       );
     } else {
-      // Default fallback
-      this.menuItems = allMenuItems.filter(item => item.roles.includes(this.currentUserRole));
+      // Default: No access or unknown role
+      this.menuItems = [];
     }
   }
 
   toggleMenu(item: MenuItem): void {
     if (item.children && item.children.length > 0) {
-      // has submenu → just toggle expand
+      // Has submenu - just toggle expand
       item.expanded = !item.expanded;
     } else if (item.route) {
-      // no submenu → navigate
+      // No submenu - navigate
       this.router.navigate([item.route]);
     }
   }

@@ -20,7 +20,7 @@ export class GraveService {
   registerGrave(formData: GraveRegistrationForm): Observable<Grave> {
     const graveData = {
       ...formData,
-      graveNumber: this.generateGraveNumber(formData.section),
+      graveNumber: formData.section ? this.generateGraveNumber(formData.section) : 'default-value',
       status: 'occupied',
       createdAt: new Date(),
       createdBy: 1 // Replace with actual user ID

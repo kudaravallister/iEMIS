@@ -43,29 +43,29 @@ export const routes: Routes = [
         loadComponent: () => import('./features/case-management/case-management')
           .then(m => m.CaseManagement),
         canActivate: [RoleGuard],
-        data: { roles: ['ADMIN'] } // Only ADMIN
+        data: { roles: ['ADMIN','SUPERADMIN'] } // Only ADMIN and SUPERADMIN
       },
       {
         path: 'master-data',
         loadComponent: () => import('./features/master-data-exhumation/master-data-exhumation')
           .then(m => m.MasterDataExhumation),
         canActivate: [RoleGuard],
-        data: { roles: ['ADMIN'] } // Only ADMIN
+        data: { roles: ['ADMIN','SUPERADMIN'] } // Only ADMIN and SUPERADMIN
       },
-      // {
-      //   path: 'manage-users',
-      //   loadComponent: () => import('./features/manage-users/manage-users')
-      //     .then(m => m.ManageUsers),
-      //   canActivate: [RoleGuard],
-      //   data: { roles: ['ADMIN'] } // Only ADMIN
-      // },
-      // {
-      //   path: 'manage-graves',
-      //   loadComponent: () => import('./features/manage-graves/manage-graves')
-      //     .then(m => m.ManageGraves),
-      //   canActivate: [RoleGuard],
-      //   data: { roles: ['ADMIN'] } // Only ADMIN
-      // }
+      {
+        path: 'manage-users',
+        loadComponent: () => import('./features/manage-users/manage-users')
+          .then(m => m.ManageUsers),
+        canActivate: [RoleGuard],
+        data: { roles: ['SUPERADMIN'] } // Only ADMIN
+      },
+      {
+        path: 'manage-graves',
+        loadComponent: () => import('./features/manage-graves/manage-graves')
+          .then(m => m.ManageGraves),
+        canActivate: [RoleGuard],
+        data: { roles: ['SUPERADMIN'] } // Only ADMIN
+      }
     ]
   }
 ];

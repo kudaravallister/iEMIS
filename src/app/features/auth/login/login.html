@@ -1,4 +1,3 @@
-<!-- login.html -->
 <div class="min-h-screen flex items-center justify-center bg-slate-100">
   <div class="bg-white rounded-3xl shadow-xl overflow-hidden flex w-full max-w-5xl">
     <!-- Left panel -->
@@ -20,10 +19,11 @@
           <label class="block text-sm font-medium text-slate-600 mb-1">
             Username / Phone Number
           </label>
-          <input type="text" formControlName="username" [disabled]="validatingUser || loading" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
-                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500
-                   disabled:opacity-60 disabled:cursor-not-allowed"
-            placeholder="Enter your username or phone number" />
+          <input type="text" formControlName="username" 
+                 autocomplete="username"
+                 class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+                 placeholder="Enter your username or phone number" />
           <div *ngIf="formControls['username'].invalid && formControls['username'].touched"
             class="text-red-600 text-xs mt-1">
             Username is required
@@ -35,9 +35,11 @@
           <label class="block text-sm font-medium text-slate-600 mb-1">
             Password
           </label>
-          <input type="password" formControlName="password" [disabled]="validatingUser || loading" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
-                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500
-                   disabled:opacity-60 disabled:cursor-not-allowed" placeholder="Enter your password" />
+          <input type="password" formControlName="password" 
+                 autocomplete="current-password"
+                 class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+                 placeholder="Enter your password" />
           <div *ngIf="formControls['password'].invalid && formControls['password'].touched"
             class="text-red-600 text-xs mt-1">
             Password is required
@@ -46,8 +48,9 @@
 
         <!-- reCAPTCHA Field - Only shown in first step -->
         <div *ngIf="!showOtpField">
-          <div class="mt-0 mb-2 flex ">
+          <div class="mt-0 mb-2 flex">
             <re-captcha formControlName="recaptcha" [siteKey]="siteKey" 
+              (error)="onRecaptchaError($event)"
               class="re-captcha">
             </re-captcha>
           </div>
@@ -77,16 +80,18 @@
           <div class="flex justify-between mb-4">
             <div *ngFor="let i of [0,1,2,3,4,5]; let idx = index" class="mx-1">
               <input #otpInput type="text" maxlength="1" (input)="onOtpInput($event, idx)"
-                (keydown)="onOtpKeyDown($event, idx)" class="w-12 h-12 text-center rounded-lg border-2 border-slate-300 text-1xl font-semibold
+                (keydown)="onOtpKeyDown($event, idx)" 
+                class="w-12 h-12 text-center rounded-lg border-2 border-slate-300 text-1xl font-semibold
                        focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200
-                       transition-all duration-200 otp-box
-                       disabled:opacity-60 disabled:cursor-not-allowed" [disabled]="loading" autocomplete="off" />
+                       transition-all duration-200 otp-box"
+                autocomplete="one-time-code" />
             </div>
           </div>
 
           <!-- Resend OTP Link -->
           <div class="mt-4 flex justify-between items-center">
-            <button type="button" (click)="resendOTP()" [disabled]="otpResendTimer > 0 || loading" class="text-sm text-blue-600 hover:text-blue-800 transition hover:underline font-medium
+            <button type="button" (click)="resendOTP()" [disabled]="otpResendTimer > 0 || loading" 
+                    class="text-sm text-blue-600 hover:text-blue-800 transition hover:underline font-medium
                      disabled:opacity-50 disabled:cursor-not-allowed">
               Resend OTP
             </button>
@@ -111,7 +116,8 @@
 
         <!-- Back Button (in OTP step) -->
         <div *ngIf="showOtpField" class="text-left">
-          <button type="button" (click)="goBack()" [disabled]="loading" class="text-sm text-gray-600 hover:text-gray-800 transition hover:underline font-medium
+          <button type="button" (click)="goBack()" [disabled]="loading" 
+                  class="text-sm text-gray-600 hover:text-gray-800 transition hover:underline font-medium
                    disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
             <i class="fas fa-arrow-left"></i>
             Back to login

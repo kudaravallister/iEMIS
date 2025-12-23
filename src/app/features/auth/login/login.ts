@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChildren, QueryList, ElementRef, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha-2';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -13,7 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
     ReactiveFormsModule,
     RouterModule,
     RecaptchaModule,
-    RecaptchaFormsModule, // Fixed: Added this module for form integration
+    RecaptchaFormsModule,
   ],
   templateUrl: './login.html',
   styleUrls: ['./login.scss']
@@ -45,11 +45,12 @@ export class LoginComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router,
     private authService: AuthService
   ) {
+    // Use FormControl for better control over disabled state
     this.loginForm = this.formBuilder.group({
-      username: ['', [Validators.required]],
-      password: ['', [Validators.required]],
+      username: new FormControl({ value: '', disabled: false }, [Validators.required]),
+      password: new FormControl({ value: '', disabled: false }, [Validators.required]),
       rememberMe: [false],
-      recaptcha: ['', [Validators.required]], // Added recaptcha control
+      recaptcha: ['', [Validators.required]],
       otp: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]]
     });
   }
@@ -71,6 +72,16 @@ export class LoginComponent implements OnInit, OnDestroy, AfterViewInit {
       setTimeout(() => {
         this.otpInputs.first.nativeElement.focus();
       }, 100);
+    }
+  }
+
+  // Handle reCAPTCHA errors
+  onRecaptchaError(error: any): void {
+    console.error('reCAPTCHA error:', error);
+    if (error === 'timeout') {
+      this.error = 'reCAPTCHA verification timed out. Please refresh and try again.';
+      this.loginForm.get('recaptcha')?.setValue(null);
+      this.loginForm.get('recaptcha')?.markAsTouched();
     }
   }
 
@@ -133,6 +144,10 @@ export class LoginComponent implements OnInit, OnDestroy, AfterViewInit {
     this.validatingUser = true;
     this.error = '';
 
+    // Disable form controls instead of using [disabled] binding
+    this.loginForm.get('username')?.disable();
+    this.loginForm.get('password')?.disable();
+
     const credentials = {
       username: this.loginForm.get('username')?.value,
       password: this.loginForm.get('password')?.value
@@ -181,13 +196,16 @@ export class LoginComponent implements OnInit, OnDestroy, AfterViewInit {
         },
         error: (error: any) => {
           this.validatingUser = false;
+          // Re-enable form controls on error
+          this.loginForm.get('username')?.enable();
+          this.loginForm.get('password')?.enable();
           this.error = error.message || 'Invalid username or password';
           
           // Reset recaptcha on error
           this.loginForm.get('recaptcha')?.setValue(null);
         }
       });
-    }, 2000); // 3-second loader
+    }, 3000); // Fixed: 3-second loader (was 2000)
   }
 
   // Step 2: Submit OTP and complete login with 3-second loader
@@ -239,7 +257,7 @@ export class LoginComponent implements OnInit, OnDestroy, AfterViewInit {
           this.clearOtpBoxes();
         }
       });
-    }, 2000); // 3-second loader
+    }, 3000); // Fixed: 3-second loader (was 2000)
   }
 
   // Resend OTP with 3-second loader
@@ -403,6 +421,10 @@ export class LoginComponent implements OnInit, OnDestroy, AfterViewInit {
     this.otpSent = false;
     this.userId = null;
     this.username = null;
+    
+    // Re-enable form controls
+    this.loginForm.get('username')?.enable();
+    this.loginForm.get('password')?.enable();
     
     // Reset recaptcha validation
     this.loginForm.get('recaptcha')?.setValidators([Validators.required]);

@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChildren, QueryList, ElementRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 
 @Component({
@@ -32,9 +32,8 @@ export class ForgotPassword implements OnInit, OnDestroy {
   countdown: number = 0;
   countdownInterval: any;
 
-  // Add this line to get references to OTP input elements
+  // Get references to OTP input elements
   @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef>;
-
 
   constructor(
     private formBuilder: FormBuilder,
@@ -42,36 +41,56 @@ export class ForgotPassword implements OnInit, OnDestroy {
   ) {
     // Step 1: Identity verification form
     this.forgotForm = this.formBuilder.group({
-      identifier: [''],
+      identifier: ['', [Validators.required]],
       identifierType: ['username']
     });
 
     // Step 2: OTP verification form
     this.verifyForm = this.formBuilder.group({
-      otp: [''],
-      otp1: [''],
-      otp2: [''],
-      otp3: [''],
-      otp4: [''],
-      otp5: [''],
-      otp6: ['']
+      otp: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
+      otp1: ['', [Validators.required, Validators.pattern(/^[0-9]$/)]],
+      otp2: ['', [Validators.required, Validators.pattern(/^[0-9]$/)]],
+      otp3: ['', [Validators.required, Validators.pattern(/^[0-9]$/)]],
+      otp4: ['', [Validators.required, Validators.pattern(/^[0-9]$/)]],
+      otp5: ['', [Validators.required, Validators.pattern(/^[0-9]$/)]],
+      otp6: ['', [Validators.required, Validators.pattern(/^[0-9]$/)]]
     });
 
     // Step 3: Reset password form
     this.resetForm = this.formBuilder.group({
-      newPassword: [''],
-      confirmPassword: ['']
+      newPassword: ['', [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)
+      ]],
+      confirmPassword: ['', [Validators.required]]
+    }, {
+      validators: this.passwordMatchValidator
     });
   }
 
   ngOnInit(): void {
-    // Listen for OTP input changes to auto-advance
+    // Listen for OTP input changes
     this.setupOtpAutoAdvance();
 
     // Listen for password changes to update strength
     this.resetForm.get('newPassword')?.valueChanges.subscribe(() => {
       // This triggers the passwordStrength getter to update
     });
+  }
+
+  // Custom validator to check if passwords match
+  passwordMatchValidator(formGroup: FormGroup) {
+    const newPassword = formGroup.get('newPassword')?.value;
+    const confirmPassword = formGroup.get('confirmPassword')?.value;
+    
+    if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+      formGroup.get('confirmPassword')?.setErrors({ passwordMismatch: true });
+      return { passwordMismatch: true };
+    } else {
+      formGroup.get('confirmPassword')?.setErrors(null);
+      return null;
+    }
   }
 
   setupOtpAutoAdvance(): void {
@@ -110,6 +129,7 @@ export class ForgotPassword implements OnInit, OnDestroy {
 
     this.verifyForm.get('otp')?.setValue(otpValue);
   }
+
   // Handle OTP input
   onOtpInput(event: any, index: number): void {
     const input = event.target;
@@ -174,7 +194,7 @@ export class ForgotPassword implements OnInit, OnDestroy {
 
     // Handle paste event
     else if (event.key === 'v' && (event.ctrlKey || event.metaKey)) {
-      // You might want to handle paste separately
+      // Handle paste separately
       event.preventDefault();
       navigator.clipboard.readText().then(text => {
         this.handlePaste(text, index);
@@ -212,6 +232,14 @@ export class ForgotPassword implements OnInit, OnDestroy {
   }
 
   onForgotSubmit(): void {
+    // Mark all fields as touched to show validation errors
+    this.forgotForm.markAllAsTouched();
+    
+    if (this.forgotForm.invalid) {
+      this.error = 'Please enter a valid identifier';
+      return;
+    }
+
     this.loading = true;
     this.error = '';
 
@@ -235,6 +263,14 @@ export class ForgotPassword implements OnInit, OnDestroy {
   }
 
   onVerifySubmit(): void {
+    // Mark all fields as touched to show validation errors
+    this.verifyForm.markAllAsTouched();
+    
+    if (this.verifyForm.invalid) {
+      this.error = 'Please enter a valid 6-digit OTP';
+      return;
+    }
+
     this.loading = true;
     this.error = '';
 
@@ -244,7 +280,7 @@ export class ForgotPassword implements OnInit, OnDestroy {
     setTimeout(() => {
       this.loading = false;
 
-      if (otp === '123456' || otp === '') {
+      if (otp === '123456') {
         this.success = 'OTP verified successfully!';
 
         // Move to next step
@@ -259,6 +295,20 @@ export class ForgotPassword implements OnInit, OnDestroy {
   }
 
   onResetSubmit(): void {
+    // Mark all fields as touched to show validation errors
+    this.resetForm.markAllAsTouched();
+    
+    if (this.resetForm.invalid) {
+      if (this.resetForm.get('newPassword')?.errors) {
+        this.error = 'Please enter a valid password that meets all requirements';
+      } else if (this.resetForm.get('confirmPassword')?.errors?.['passwordMismatch']) {
+        this.error = 'Passwords do not match';
+      } else {
+        this.error = 'Please fill in all required fields';
+      }
+      return;
+    }
+
     this.loading = true;
     this.error = '';
 
@@ -298,6 +348,10 @@ export class ForgotPassword implements OnInit, OnDestroy {
 
   startCountdown(): void {
     this.countdown = 60;
+
+    if (this.countdownInterval) {
+      clearInterval(this.countdownInterval);
+    }
 
     this.countdownInterval = setInterval(() => {
       this.countdown--;

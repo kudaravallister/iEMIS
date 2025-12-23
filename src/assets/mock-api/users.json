@@ -16,7 +16,7 @@
       "password": "super123",
       "name": "Field Officer",
       "email": "officer1@iemis.gov",
-      "role": "SUPER_ADMIN",
+      "role": "SUPERADMIN",
       "token": "mock-jwt-token-officer",
       "active": true
     },
